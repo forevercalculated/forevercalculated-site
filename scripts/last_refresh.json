@@ -1,59 +1,61 @@
 {
-  "total": 9333,
-  "reed_share": 0.71,
+  "total": 10981,
+  "reed_share": 0.59,
   "ziprecruiter_jobs": 0,
   "ziprecruiter_calls": 0,
   "ziprecruiter_blocked": true,
-  "jooble_jobs": 933,
-  "jooble_calls": 9,
-  "duplicates_removed": 3647,
-  "added": 13705,
-  "removed_stale": 2343,
+  "jooble_jobs": 2663,
+  "jooble_calls": 60,
+  "duplicates_removed": 4142,
+  "added": 18788,
+  "removed_stale": 1973,
   "adzuna_calls": 180,
-  "filtered_out": 8146,
-  "remote": 677,
-  "hybrid": 953,
-  "onsite": 7703,
-  "reed_calls": 444,
-  "minutes": 21.2,
+  "filtered_out": 11022,
+  "remote": 969,
+  "hybrid": 964,
+  "onsite": 9048,
+  "reed_calls": 464,
+  "minutes": 23.4,
   "per_country": {
-    "UK": 8400,
-    "US": 933
+    "UK": 7972,
+    "US": 3009
   },
   "member_queries": [
     "administrator",
     "office assistant",
     "data entry",
+    "sales executive",
+    "marketing assistant",
+    "business development",
+    "entry level",
+    "trainee",
+    "no experience",
     "engineer",
     "electrician",
     "construction",
-    "customer service advisor",
-    "call centre",
-    "customer support",
-    "teaching assistant",
-    "tutor",
-    "teacher",
     "retail",
     "delivery"
   ],
   "top_member_industries": {
     "Admin & Office": 6,
+    "Sales & Marketing": 3,
+    "Open to anything": 3,
     "Engineering & Construction": 3,
-    "Customer Service": 3,
-    "Education": 1
+    "Customer Service": 3
   },
   "cv_signals": {
-    "retail": 2,
-    "delivery": 2,
-    "hr": 2,
+    "retail": 3,
+    "delivery": 3,
+    "hr": 3,
+    "customer service": 2,
     "operations": 2,
-    "customer service": 1,
-    "data entry": 1,
-    "sales": 1,
-    "driver": 1
+    "marketing": 1,
+    "social media": 1,
+    "project": 1
   },
   "primary_countries": {
-    "UK": 1.0
+    "US": 0.15789473684210525,
+    "UK": 0.8421052631578947
   },
-  "primary_share": 0.9
+  "primary_share": 1.0
 }

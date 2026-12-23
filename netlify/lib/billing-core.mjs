@@ -35,7 +35,7 @@ const isExisting = (user, launchMs) => {
 export function decideMembership({ enforced, user, billing, now, launchMs }) {
   if (!enforced) return { active: true, free: true, plan: "Free account" };
   const st = billing && billing.status;
-  if (st === "trialing" || st === "active" || st === "past_due") {
+  if (st === "trialing" || st === "active") {
     const trialing = st === "trialing";
     const te = trialing && billing.trialEnd ? billing.trialEnd * 1000 : null;
     return {

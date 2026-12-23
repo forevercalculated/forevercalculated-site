@@ -1,13 +1,13 @@
 import { json, siteEmail } from "../lib/common.mjs";
 import { SITE, stripe, getBilling, setBilling, linkCustomer, membershipFor } from "../lib/billing.mjs";
 import { getStudent, setStudent, studentKey, saveIdFile, sniffType, ID_TYPES, MAX_ID_BYTES } from "../lib/student.mjs";
-import { closeStudent, submitWithoutCard, isPermissionError } from "../lib/student-flow.mjs";
+import { closeStudent, submitFree, isPermissionError } from "../lib/student-flow.mjs";
 import { getStore } from "@netlify/blobs";
 
 // POST /api/student-apply  (multipart form, signed in)
 //   fields: institution, course, gradYear, studentId, file "studentIdFile", consents enrolled/idReview/trialTerms = "yes"
-// Stores the ID privately, then sends the student to Stripe to SAVE a card (setup mode, nothing charged,
-// no subscription, no trial). The trial only starts when Kenneth approves the ID in /admin/students.html.
+// Stores the ID privately and puts the application in the review queue (/admin/students.html). Students are free once approved:
+// no card, no trial. Until Kenneth approves, the student has no website access and gets no job alerts.
 // POST /api/student-apply?action=card      -> new card page for someone whose application is waiting for a card.
 // POST /api/student-apply?action=withdraw  -> cancel the application (ID deleted, card removed) to use the standard plan.
 
@@ -50,23 +50,11 @@ async function handle(req) {
     const r = await closeStudent(studentKey(email), "withdrawn", "withdrawn by student");
     return json({ ok: true, status: r ? r.status : null });
   }
-  if (action === "free") {
-    // Free student sign up: no ID, no card. Just records the course so we can tailor matches.
-    let b = {}; try { b = await req.json(); } catch {}
-    const institution = clean(b.institution, 120), course = clean(b.course, 120), gradYear = Number(b.gradYear);
-    const yr = new Date().getFullYear();
-    if (institution.length < 2) return json({ error: "Please enter your university or college." }, 400);
-    if (course.length < 2) return json({ error: "Please enter your course." }, 400);
-    if (!Number.isInteger(gradYear) || gradYear < yr || gradYear > yr + 8) return json({ error: "Please choose the year you expect to finish your course." }, 400);
-    const u = (await getStore({ name: "users", consistency: "strong" }).get(studentKey(email), { type: "json" })) || {};
-    const now = new Date().toISOString();
-    await setStudent(email, { email, firstName: u.firstName || "", lastName: u.lastName || "", institution, course, gradYear, status: "free_student", submittedAt: now, decidedAt: now, hasFile: false }, "free student sign up");
-    return json({ ok: true, free: true });
-  }
   const m = await membershipFor(email);
   if (m.billing) return json({ error: "You already have an active plan, so you don't need the student plan.", alreadyActive: true }, 409);
   const prev = await getStudent(email);
   if (prev && prev.status === "pending_review") return json({ error: "Your student ID is already being reviewed. We'll email you within 24 hours." }, 409);
+  if (prev && prev.status === "approved_free") return json({ error: "Your free student account has already been approved." }, 409);
   if (prev && (prev.status === "approved" || prev.status === "approved_pending_card")) return json({ error: "Your student plan has already been approved. Check your email for the link to start your trial." }, 409);
   const user = (await getStore({ name: "users", consistency: "strong" }).get(studentKey(email), { type: "json" })) || {};
 
@@ -91,7 +79,7 @@ async function handle(req) {
   if (institution.length < 2) return json({ error: "Please enter your university or college." }, 400);
   if (course.length < 2) return json({ error: "Please enter your course." }, 400);
   if (!Number.isInteger(gradYear) || gradYear < yr || gradYear > yr + 8) return json({ error: "Please choose the year you expect to finish your course." }, 400);
-  if (fd.get("enrolled") !== "yes" || fd.get("idReview") !== "yes" || fd.get("trialTerms") !== "yes") return json({ error: "Please tick all three boxes to continue." }, 400);
+  if (fd.get("enrolled") !== "yes" || fd.get("idReview") !== "yes") return json({ error: "Please tick both boxes to continue." }, 400);
 
   const f = fd.get("studentIdFile");
   if (!f || typeof f === "string" || !f.size) return json({ error: "Please attach a photo or PDF of your student ID card." }, 400);
@@ -110,16 +98,9 @@ async function handle(req) {
     institution, course, gradYear, studentId, hasFile: true, fileType: type,
     submittedAt: now, reason: null, decidedAt: null, tries: tries + 1, triesDay: today, consentAt: now,
   };
-  let customerId, s;
-  try { customerId = await ensureCustomer(email, user); s = await cardSession(email, customerId); }
-  catch (e) {
-    if (!isPermissionError(e)) throw e;
-    // The site's Stripe key can't save cards yet: review first, card + trial after approval.
-    await submitWithoutCard(email, base);
-    return json({ ok: true, pending: true, cardLater: true });
-  }
-  await setStudent(email, { ...base, status: "awaiting_card", customerId, setupSessionId: s.id, paymentMethodId: null, cardMode: "before_review" }, prev ? "re-applied" : "applied");
-  return json({ url: s.url });
+  // Free student account: no card, no trial. They wait for Kenneth to approve the ID (no access, no job alerts until then).
+  await submitFree(email, base);
+  return json({ ok: true, pending: true });
 }
 
 export default async (req) => {

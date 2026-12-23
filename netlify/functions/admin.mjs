@@ -154,10 +154,15 @@ export default async (req) => {
     const cvList = Object.entries(cvs).map(([k, c]) => ({ ...nameOf(k), email: c.email, score: c.score, saved_at: c.savedAt, cv_text: c.text })).sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at)));
 
     if (view === "summary") {
+      const studentRecs = await all("students").catch(() => ({}));
+      const studentsPending = Object.values(studentRecs).filter((s) => s && s.status === "pending_review")
+        .map((s) => ({ name: [s.firstName, s.lastName].filter(Boolean).join(" "), email: s.email, institution: s.institution, course: s.course, grad_year: s.gradYear, submitted_at: s.submittedAt, has_id_file: !!s.hasFile }))
+        .sort((a, b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
       const since = (list, field, days) => list.filter((x) => x[field] && now - Date.parse(x[field]) < days * DAY).length;
       return json({
         signups_by_source: signups.reduce((a, x) => { const k = x.source || "unknown"; a[k] = (a[k] || 0) + 1; return a; }, {}),
         signups: { total: signups.length, today: since(signups, "joined", 1), week: since(signups, "joined", 7), month: since(signups, "joined", 30) },
+        students_awaiting_id_approval: { count: studentsPending.length, review_page: "https://forevercalculatedcareers.com/admin/students.html", rows: studentsPending },
         applications: { total: events.length, today: since(events, "applied_at", 1), week: since(events, "applied_at", 7) },
         active_week: since(signups, "last_active", 7), cvs: cvList.length, urgent: signups.filter((x) => x.urgency.startsWith("Urgently")).length,
         payments: { total: payments.length, month: since(payments, "paid_at", 30), revenue_month: Object.entries(payments.filter((p) => now - Date.parse(p.paid_at) < 30 * DAY).reduce((a, p) => { a[p.currency] = (a[p.currency] || 0) + Number(p.amount); return a; }, {})).map(([c, v]) => c + " " + v.toFixed(2)).join(", ") || "0" },

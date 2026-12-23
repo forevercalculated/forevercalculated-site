@@ -77,8 +77,9 @@ export async function membershipFor(email) {
   if (!enforcedFor(e)) return decideMembership({ enforced: false });
   const [user, b0, student] = await Promise.all([users().get(userKey(e), { type: "json" }), getBilling(e), getStudent(e).catch(() => null)]);
   const billing = await reconcile(e, b0);
-  // Students are free: no card, no trial, no charge (from 23 Dec 2026). They never get billed unless they also hold a paid plan.
-  if (student && student.status === "free_student" && !(billing && ["trialing", "active", "past_due"].includes(billing.status))) return { active: true, free: true, plan: "Free student account", student: true };
+  // Students are free once Kenneth has approved their student ID (from 23 Dec 2026): no card, no trial, no charge.
+  // Until then studentGate() below keeps them out (no access, no job alerts).
+  if (student && student.status === "approved_free" && !(billing && ["trialing", "active"].includes(billing.status))) return { active: true, free: true, plan: "Free student account", student: true };
   return studentGate(decideMembership({ enforced: true, user, billing, now: Date.now(), launchMs: launchMs() }), student, billing);
 }
 export async function trialFor(email) {
@@ -177,6 +178,21 @@ ${btn(SITE, "Start exploring your roles")}
 ${cardLater ? `<p>Once you're approved we'll email you a secure Stripe link to add your card. Your <b>3 free months start then</b>, and nothing is charged until they end. After your 3 free months it's £9.99 a month, and you can cancel any time.</p>` : `<p>Your <b>3 free months start on the day you're approved</b>, not today. Your card has been saved securely by Stripe and <b>is not charged during the review or the 3 free months</b>. After that it's £9.99 a month, and you can cancel any time.</p>`}
 <p>Any questions, just reply to this email or write to <a href="mailto:hello@forevercalculatedcareers.com">hello@forevercalculatedcareers.com</a>.</p>
 <p>Kenneth and the Forever Careers team</p>`) }),
+  studentReceivedFree: (name) => ({ subject: "We're reviewing your student ID", html: wrap(`<p>${first(name)}</p>
+<p>Thank you for applying for the free Forever Careers student account. Your student ID is now being reviewed.</p>
+<p>Until it is approved you won't be able to use the website or receive job match alerts. We check every ID by hand, and we'll email you as soon as it's approved, usually within 24 hours.</p>
+<p>Your ID is stored privately and deleted as soon as we've made a decision.</p>
+<p>Any questions, just reply to this email or write to <a href="mailto:hello@forevercalculatedcareers.com">hello@forevercalculatedcareers.com</a>.</p>
+<p>Kenneth and the Forever Careers team</p>`) }),
+  studentApprovedFree: (name) => ({ subject: `You're approved${name ? ", " + name : ""}. Your free student account is live`, html: wrap(`<p>${first(name)}</p>
+<p>Great news: your student ID has been approved. Your Forever Careers student account is <b>completely free</b>, with nothing to pay.</p>
+<table style="border-collapse:collapse;font-size:15px;line-height:1.5">
+${li("<b>Full access to our job board.</b> Thousands of live remote, hybrid and on-site roles across 19 countries.")}
+${li("<b>Jobs matched to your CV, 3 times a day.</b> Morning, afternoon and evening, straight to your inbox, with a tailored CV attached to your evening matches.")}
+</table>
+${btn(SITE, "Start exploring your roles")}
+<p>Any questions, email <a href="mailto:hello@forevercalculatedcareers.com">hello@forevercalculatedcareers.com</a>.</p>
+<p>Kenneth and the Forever Careers team</p>`) }),
   studentWelcome: (name, dateText) => ({ subject: `You're approved${name ? ", " + name : ""}. Your 3 free months have started`, html: wrap(`<p>${first(name)}</p>
 <p>Great news: your student ID has been approved and your <b>3 free months have started today</b>. Every role on the site is now unlocked, and your CV-matched job alerts will start arriving by email.</p>
 <table style="border-collapse:collapse;font-size:15px;line-height:1.5">
@@ -199,13 +215,13 @@ ${btn(url, "Add card and start my 3 free months")}
   studentRejected: (name, reason) => ({ subject: "About your Forever Careers student application", html: wrap(`<p>${first(name)}</p>
 <p>Thank you for applying for the Forever Careers student plan. Unfortunately we weren't able to approve your student ID${reason ? ":" : "."}</p>
 ${reason ? `<p style="background:#f4f6f8;border-radius:8px;padding:12px 14px">${String(reason).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c])}</p>` : ""}
-<p>Your card has <b>not been charged</b> and we've removed it from your account. We've also deleted the ID you uploaded.</p>
+<p>You have <b>not been charged</b>, and we've deleted the ID you uploaded.</p>
 <p>You're welcome to apply again with a clear photo of a current student ID, or start the standard 3 day free trial (then £5.99 a month) from the site.</p>
 ${btn(SITE, "Go to Forever Careers")}
 <p>If you think this is a mistake, just reply to this email.</p>`) }),
   studentAdmin: (s, link) => ({ subject: `Student ID to review: ${s.firstName || ""} ${s.lastName || ""} (${s.institution || "student"})`.replace(/\s+/g, " "), html: wrap(`<p>A new student application is waiting for your review.</p>
 <p><b>${s.firstName || ""} ${s.lastName || ""}</b><br>${s.email}<br>${s.institution || ""}, ${s.course || ""} (graduating ${s.gradYear || "?"})</p>
-<p>Their card is saved and they have no access until you approve. Promised turnaround: 24 hours.</p>
+<p>They have no website access and get no job alerts until you approve. Promised turnaround: 24 hours.</p>
 ${btn(link, "Review student ID")}`) }),
   accessPaused: (name) => ({ subject: "Your Forever Careers free trial has ended", html: wrap(`<p>${first(name)}</p><p>Your free trial has ended, so your job emails are paused. Add your card to switch everything back on with the same login.</p>${btn(`${SITE}/?subscribe=1`, "Restart for £5.99 a month")}`) }),
 };

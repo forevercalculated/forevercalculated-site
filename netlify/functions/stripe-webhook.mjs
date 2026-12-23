@@ -67,7 +67,7 @@ async function handleEvent(ev) {
       const r = await applySubscription(o);
       if (!r || !enforcedFor(r.email)) return;
       if (r.saved.lastCancelEmailFor === o.id) return; // already emailed for this subscription
-      const reason = o.cancellation_details && o.cancellation_details.reason;
+      const reason = (r.saved && r.saved.paymentFailedCancelFor === o.id) ? "payment_failed" : (o.cancellation_details && o.cancellation_details.reason);
       const student = isStudentSub(o);
       // Member chose to cancel (not a failed payment, not a complimentary plan running out): close the account and send the exit feedback form.
       const comp = o.metadata && o.metadata.comp === "true";
@@ -91,7 +91,19 @@ async function handleEvent(ev) {
       return;
     }
     case "invoice.payment_failed": {
-      if (o.customer) { const email = await emailForCustomer(o.customer); if (email) await setBilling(email, { lastPaymentFailedAt: new Date().toISOString() }); }
+      // A failed payment (including the first £5.99 after the 3 day trial) removes access straight away: the subscription is cancelled
+      // and the person has to sign up again. Complimentary plans are left alone.
+      const email = o.customer ? await emailForCustomer(o.customer) : null;
+      if (email) await setBilling(email, { lastPaymentFailedAt: new Date().toISOString() });
+      const subId = (typeof o.subscription === "string" && o.subscription) || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription) || null;
+      if (email && subId && enforcedFor(email)) {
+        const sub = await stripe("GET", "subscriptions/" + encodeURIComponent(subId));
+        const comp = sub.metadata && sub.metadata.comp === "true";
+        if (!comp && ["trialing", "active", "past_due", "unpaid"].includes(sub.status)) {
+          await setBilling(email, { paymentFailedCancelFor: subId });
+          await stripe("DELETE", "subscriptions/" + encodeURIComponent(subId));
+        }
+      }
       return;
     }
     case "invoice.paid": {

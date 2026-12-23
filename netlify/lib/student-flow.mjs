@@ -16,6 +16,23 @@ export async function submitWithoutCard(email, patch) {
   return next;
 }
 
+// Free student flow (from 23 Dec 2026): ID uploaded, no card. Access and job alerts stay off until Kenneth approves.
+export async function submitFree(email, patch) {
+  email = normEmail(email);
+  const k = studentKey(email);
+  const next = await setStudentByKey(k, { ...patch, status: "pending_review", cardMode: "free", paymentMethodId: null, setupSessionId: null }, "applied (free student, waiting for ID review)");
+  try { await sendEmail({ to: email, ...mail.studentReceivedFree(niceName(next.firstName)) }); } catch (e) { console.error("studentReceivedFree", e); }
+  try { await sendEmail({ to: reviewInbox(), ...mail.studentAdmin(next, reviewLink()) }); } catch (e) { console.error("studentAdmin", e); }
+  return next;
+}
+
+async function approveFree(k, rec, email) {
+  await deleteIdFile(k);
+  const next = await setStudentByKey(k, { status: "approved_free", decidedAt: new Date().toISOString(), studentId: maskId(rec.studentId), hasFile: false }, "approved (free student account)");
+  try { await sendEmail({ to: email, ...mail.studentApprovedFree(niceName(rec.firstName)) }); } catch (e) { console.error("studentApprovedFree", e); }
+  return { ok: true, record: next, free: true };
+}
+
 const niceName = (n) => { n = String(n || ""); return n && n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase()) : n; };
 const reviewLink = () => `${SITE}/admin/students.html`;
 
@@ -71,6 +88,7 @@ export async function approveStudent(k, { trial = true } = {}) {
   if (rec.status === "approved_pending_card") return { ok: true, already: true, record: rec };
   if (rec.status !== "pending_review") return { error: "This application isn't waiting for review (status: " + rec.status + ").", status: 409 };
   const email = normEmail(rec.email);
+  if (rec.cardMode === "free") return approveFree(k, rec, email);
   const billing = (await getBilling(email)) || {};
   if (["trialing", "active", "past_due"].includes(billing.status)) return { error: "This person already has an active plan.", status: 409 };
   if (!rec.paymentMethodId || !rec.customerId) return approveWithLink(k, rec, email);
@@ -110,7 +128,7 @@ export async function rejectStudent(k, reason) {
   const rec = await getStudentByKey(k);
   if (!rec) return { error: "Application not found.", status: 404 };
   if (rec.status === "rejected") return { ok: true, already: true, record: rec };
-  if (rec.status === "approved") return { error: "This student is already approved. Cancel their plan in Stripe instead.", status: 409 };
+  if (rec.status === "approved" || rec.status === "approved_free") return { error: rec.status === "approved_free" ? "This student is already approved." : "This student is already approved. Cancel their plan in Stripe instead.", status: 409 };
   if (rec.paymentMethodId) { try { await stripe("POST", "payment_methods/" + encodeURIComponent(rec.paymentMethodId) + "/detach"); } catch (e) { console.error("detach", e); } }
   await deleteIdFile(k);
   const why = String(reason || "").trim().slice(0, 500);

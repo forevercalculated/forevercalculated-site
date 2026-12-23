@@ -1,4 +1,5 @@
-// Student plan: £9.99/month, 3 free months (90 days) that only start once Kenneth approves the student ID. Card on file, charged only after the free months.
+// Student plan (from 23 Dec 2026): completely free, but only once Kenneth approves the student ID. No card, no trial. Until approval the student has no website access and gets no job alerts.
+// (The older paid student flow with a card and 3 free months is kept below so earlier applications still work.)
 // Records live in the private "students" store; ID files in the private "student-ids" store and are
 // deleted as soon as a decision is made (or after 30 days if never reviewed).
 import { getStore } from "@netlify/blobs";
@@ -10,7 +11,8 @@ export const STUDENT_PRICE_TEXT = "£9.99";
 export const STUDENT_TRIAL_DAYS = 90; // "3 months free"
 export const reviewInbox = () => process.env.STUDENT_REVIEW_EMAIL || "hello@forevercalculatedcareers.com";
 
-// awaiting_card -> pending_review -> approved | rejected   (expired = never finished / never reviewed in 30 days)
+// NEW free flow: pending_review (cardMode "free") -> approved_free | rejected   (expired = never reviewed in 30 days)
+// Old paid flow: awaiting_card -> pending_review -> approved | rejected
 // If the site's Stripe key can't save cards (restricted key), the card is added AFTER approval instead:
 // pending_review (no card) -> approved_pending_card (emailed a student trial link) -> approved (when they start the trial)
 export const BLOCKING = ["awaiting_card", "pending_review", "approved_pending_card"];
@@ -67,11 +69,9 @@ export const maskId = (v) => { const t = String(v || ""); return t.length <= 4 ?
 // Applied on top of the normal membership rules: someone whose student ID is waiting for
 // review has no access (no roles, no job alerts) unless they already pay or trial on Stripe.
 export function studentGate(member, student, billing) {
-  return member; // free for everyone: nobody waits for a student ID review any more
-  // eslint-disable-next-line no-unreachable
   if (!student || !BLOCKING.includes(student.status)) return member;
   const st = billing && billing.status;
-  if (st === "trialing" || st === "active" || st === "past_due") return member;
+  if (st === "trialing" || st === "active") return member;
   return {
     active: false, free: false, needsCard: false, studentReview: true,
     student: { status: student.status, ...(student.status === "approved_pending_card" ? { payUrl: studentTrialUrl(student.email) } : {}) },

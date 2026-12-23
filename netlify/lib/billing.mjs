@@ -223,6 +223,9 @@ ${btn(SITE, "Go to Forever Careers")}
 <p><b>${s.firstName || ""} ${s.lastName || ""}</b><br>${s.email}<br>${s.institution || ""}, ${s.course || ""} (graduating ${s.gradYear || "?"})</p>
 <p>They have no website access and get no job alerts until you approve. Promised turnaround: 24 hours.</p>
 ${btn(link, "Review student ID")}`) }),
+  trialEndingSoon: (name, hasCard, dateText) => ({ subject: "Your Forever Careers free trial ends in 6 hours", html: wrap(hasCard
+    ? `<p>${first(name)}</p><p>Your 3 day free trial ends at <b>${dateText}</b>, about 6 hours from now. Your plan then continues at <b>£5.99 a month</b> on the card you added, so your job alerts and website access carry on without a break.</p><p>If you don't want to continue, cancel before then from <b>Manage plan</b> on the site and you won't be charged.</p>${btn(SITE, "Open my account")}`
+    : `<p>${first(name)}</p><p>Your free trial ends at <b>${dateText}</b>, about 6 hours from now. After that you won't be able to use your account and your job alerts will stop.</p><p>Add your card now to keep everything switched on for <b>£5.99 a month</b>. Cancel any time.</p>${btn(`${SITE}/?subscribe=1`, "Keep my job alerts for £5.99 a month")}`) }),
   accessPaused: (name) => ({ subject: "Your Forever Careers free trial has ended", html: wrap(`<p>${first(name)}</p><p>Your free trial has ended, so your job emails are paused. Add your card to switch everything back on with the same login.</p>${btn(`${SITE}/?subscribe=1`, "Restart for £5.99 a month")}`) }),
 };
 export const fmtLong = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });

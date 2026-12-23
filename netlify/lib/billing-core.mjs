@@ -1,14 +1,15 @@
 // Pure billing rules (no I/O) so they can be unit-tested.
-export const TRIAL_DAYS = 10; // was 14 until 14 Oct 2026
+export const TRIAL_DAYS = 3; // 3 day free trial from 23 Dec 2026 (was 10, 14 before that)
 export const DAY = 86400000;
-export const PRICE_ID = "price_1UQOevIzGjJjQQyt779TGwwZ"; // £19.99 / month founding member price (was £50 price_1UKaRHIzGjJjQQyt90AbANyc until 14 Oct 2026)
-export const LEGACY_PRICE_IDS = ["price_1UKaRHIzGjJjQQyt90AbANyc"];
+export const PRICE_ID = "price_1UpiYPIzGjJjQQytgCCEtJyo"; // £5.99 / month member price from 23 Dec 2026 (lookup key member_monthly_599)
+export const PRICE_TEXT = "£5.99";
+export const LEGACY_PRICE_IDS = ["price_1UKaRHIzGjJjQQyt90AbANyc", "price_1UQOevIzGjJjQQyt779TGwwZ"]; // old £50 and £19.99 prices, existing subscribers keep them
 const iso = (ms) => new Date(ms).toISOString();
 
 // mode: "off" (everyone free, current behaviour) | "test" (only BILLING_TEST_EMAILS) | "on" (everyone)
-// 3 Nov 2026: Forever Careers is free for everyone, so billing is never enforced whatever BILLING_MODE says.
+// 23 Dec 2026: billing is on for everyone (3 day free trial, then £5.99 a month). Students are free and exempt in membershipFor.
 export function billingEnforced(env, email) {
-  return false;
+  return true;
   // eslint-disable-next-line no-unreachable
   const mode = String((env && env.BILLING_MODE) || "off").toLowerCase();
   if (mode === "on") return true;
@@ -19,9 +20,10 @@ export function billingEnforced(env, email) {
   return false;
 }
 
+// Billing relaunch moment (23 Dec 2026). People who joined before it get a 3 day grace period to add a card.
+export const RELAUNCH_AT = "2026-12-23T07:00:00Z";
 export function launchMsFrom(env) {
-  const v = env && env.BILLING_LAUNCH;
-  const t = v ? Date.parse(v) : NaN;
+  const t = Date.parse(RELAUNCH_AT);
   return Number.isFinite(t) ? t : null;
 }
 

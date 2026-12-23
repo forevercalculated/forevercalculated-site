@@ -71,8 +71,7 @@ async function stripeGet(path) {
 // Looks up every Stripe customer with this email and returns the active
 // subscription to our job-access product that runs the longest.
 export async function getMembership(email) {
-  // Free for everyone unless billing is switched on (BILLING_MODE=test|on). Rules live in billing.mjs.
-  if (!/^(test|on)$/i.test(String(process.env.BILLING_MODE || ""))) return { active: true, free: true, plan: "Free account" };
+  // Billing is on for everyone from 23 Dec 2026 (3 day trial, then £5.99 a month). Students are free. Rules live in billing.mjs.
   const { membershipFor } = await import("./billing.mjs");
   return membershipFor(email);
 }

@@ -14,11 +14,11 @@ const FACTS = `ABOUT FOREVER CAREERS
 - Browsing live roles and the free CV checker are free. The CV checker matches keywords in your CV against today's live roles; it's a starting point, not a guarantee of a match.
 
 MEMBERSHIP (job matches)
-- Forever Careers is completely free for everyone from 3 November 2026: the job board, matched job emails, the CV checker and the weekly email. There is no trial, no subscription and no card is needed at sign-up. Never tell anyone they will be charged for membership.
-- To close an account, email hello@forevercalculatedcareers.com and we will delete it. Anyone who was paying before should email us so we can stop their old payments.
+- Signing up starts a 3 day free trial, then £5.99 per month. Card details are entered at sign-up but not charged today; the first payment is taken automatically when the 3 days end unless you cancel before then.
+- Cancel any time from your account page (Manage plan). If a payment fails it is retried once; if it still fails the account is cancelled.
+- Browsing live roles and the free CV checker stay free without an account.
 - Members can upload their CV (PDF or Word) and get job matches emailed three times a day: morning, afternoon and evening. A Forever Careers agent may follow up. Reply "stop" to any match email to stop them.
-- Student option: students tick "I'm a student" at sign-up and enter their university or college, course and the year they finish. It is free, with no student ID and no card. Students get job matches three times a day, with a tailored CV attached to the evening matches.
-- What students get: exactly the same free job board across 19 countries, job matches emailed three times a day with a tailored CV on the evening matches, and the free CV checker. When a visitor says they are a student, tell them it is free and to tick "I'm a student" at sign-up.
+- Students are completely free: tick "I'm a student" at sign-up and enter your university or college, course and the year you finish. No student ID, no card, no trial and nothing to pay, now or later. Students get job matches three times a day, with a tailored CV attached to the evening matches, plus the live job board across 19 countries and the free CV checker. When a visitor says they are a student or asks about student prices, tell them it is free and to tick "I'm a student" at sign-up.
 - Sign-up problems: email hello@forevercalculatedcareers.com.
 
 OPTIONAL PAID SERVICES (one-off payments, priced in local currency where available, paid securely via Stripe)

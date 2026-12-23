@@ -21,7 +21,7 @@ export function billingEnforced(env, email) {
 }
 
 // Billing relaunch moment (23 Dec 2026). People who joined before it get a 3 day grace period to add a card.
-export const RELAUNCH_AT = "2026-12-23T07:00:00Z";
+export const RELAUNCH_AT = "2026-12-20T07:00:00Z"; // Kenneth, 23 Dec 2026: end existing members' free trial now (grace ended 23 Dec 07:00 UTC)
 export function launchMsFrom(env) {
   const t = Date.parse(RELAUNCH_AT);
   return Number.isFinite(t) ? t : null;

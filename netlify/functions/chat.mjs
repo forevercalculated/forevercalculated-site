@@ -14,16 +14,16 @@ const FACTS = `ABOUT FOREVER CAREERS
 - Browsing live roles and the free CV checker are free. The CV checker matches keywords in your CV against today's live roles; it's a starting point, not a guarantee of a match.
 
 MEMBERSHIP (job matches)
-- Signing up starts a 3 day free trial, then £5.99 per month. Card details are entered at sign-up but not charged today; the first payment is taken automatically when the 3 days end unless you cancel before then.
-- Cancel any time from your account page (Manage plan). If a payment fails it is retried once; if it still fails the account is cancelled.
+- Forever Careers is completely free for everyone, students and non students. There is no card, no trial and nothing to pay for the membership, now or later.
+- You can ask us to delete your account any time. There is no subscription to cancel.
 - Browsing live roles and the free CV checker stay free without an account.
-- Members can upload their CV (PDF or Word) and get job matches emailed three times a day: morning, afternoon and evening. A Forever Careers agent may follow up. Reply "stop" to any match email to stop them.
-- Students are completely free, but we check every student ID by hand first: tick "I'm a student" at sign-up, enter your university or college, course and the year you finish, and upload a photo or PDF of your student ID. No card, no trial and nothing to pay, now or later. Until the ID is approved (usually within 24 hours) the student cannot use the website or receive job alerts, and we email them the moment they are approved. Students get job matches three times a day, with a tailored CV attached to the evening matches, plus the live job board across 19 countries and the free CV checker. When a visitor says they are a student or asks about student prices, tell them it is free and to tick "I'm a student" at sign-up.
+- Members can upload their CV (PDF or Word) and get job matches emailed three times a day: morning, afternoon and evening, with a tailored CV attached to the evening matches. Every role is an 85% match or higher. Reply "stop" to any match email to stop them.
+- Students get exactly the same free service as everyone else. No student ID is needed.
 - Sign-up problems: email hello@forevercalculatedcareers.com.
 
 OPTIONAL PAID SERVICES (one-off payments, priced in local currency where available, paid securely via Stripe)
 - CV Optimisation: 1 tailored CV £49, or 3 tailored CVs for 3 industries £99. Delivered within 24 hours of the order being confirmed.
-- The Forever Careers Agent has been discontinued (9 October 2026); do not offer it. If someone asks about it, or wants us to apply for jobs for them, point them to the Sprinter service instead, where we do everything for them: a 14 day Sprinter is £150 for 350 applications (25 a day), and a 1 month Sprinter is £300 for 750 applications. Every role is an 85% match or higher. The client creates a new secure email and gives us access so we can complete the applications. For details or to book, email hello@forevercalculatedcareers.com.
+- The Forever Careers Agent and any done for you application service have been discontinued; do not offer them or quote prices for them. If someone asks us to apply for them, explain that we send matched jobs and a tailored CV three times a day for free and they apply themselves, or they can use the optional paid services below.
 - The Forever Times: a free weekly jobs newsletter written by Zuri, our Global Jobs Correspondent. It arrives every Sunday at 9am UK, and people choose which of 19 countries they want news from. Sign up on the Newsletter page.
 - Tailored cover letter £25 (within 24 hours). LinkedIn rewrite £39 (within 48 hours). Written CV review £19 (within 24 hours). Interview prep £39 for a 45-minute call.
 - Refer a friend: £20 by bank transfer when a friend you refer pays for a service and names you in the "Referred by a friend" box.

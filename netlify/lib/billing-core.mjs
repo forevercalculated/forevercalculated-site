@@ -7,9 +7,10 @@ export const LEGACY_PRICE_IDS = ["price_1UKaRHIzGjJjQQyt90AbANyc", "price_1UQOev
 const iso = (ms) => new Date(ms).toISOString();
 
 // mode: "off" (everyone free, current behaviour) | "test" (only BILLING_TEST_EMAILS) | "on" (everyone)
-// 23 Dec 2026: billing is on for everyone (3 day free trial, then £5.99 a month). Students are free and exempt in membershipFor.
+// 26 Dec 2026: billing is OFF. Forever Careers is free for everyone, students and regular members, with no card.
+// To bring billing back, delete the early return below.
 export function billingEnforced(env, email) {
-  return true;
+  return false;
   // eslint-disable-next-line no-unreachable
   const mode = String((env && env.BILLING_MODE) || "off").toLowerCase();
   if (mode === "on") return true;
